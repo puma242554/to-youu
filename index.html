@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chinese New Year To You</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: sans-serif;
+      background: #8b0000;
+      color: #ffd700;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .active { display: flex; }
+
+    /* DOOR */
+    .door {
+      width: 200px;
+      height: 300px;
+      background: #5c0000;
+      position: relative;
+      display: flex;
+    }
+    .door::before, .door::after {
+      content: "";
+      flex: 1;
+      background: #7a0000;
+      transition: transform 2s ease;
+    }
+    .open .door::before { transform: translateX(-100%); }
+    .open .door::after { transform: translateX(100%); }
+
+    /* KEYPAD */
+    .keypad { display: grid; grid-template-columns: repeat(3, 60px); gap: 10px; }
+    .key {
+      background: #222;
+      color: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .display { margin-bottom: 15px; font-size: 20px; }
+
+    /* PAPER */
+    .paper {
+      background: #f5deb3;
+      color: #000;
+      padding: 20px;
+      border-radius: 10px;
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: 1s;
+    }
+    .paper.show { transform: scaleY(1); }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      background: gold;
+      cursor: pointer;
+    }
+
+    /* PUZZLE */
+    .puzzle {
+      display: grid;
+      grid-template-columns: repeat(3, 80px);
+      gap: 5px;
+    }
+    .piece {
+      width: 80px;
+      height: 80px;
+      background: #b22222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    /* FINAL SCENE */
+    .final {
+      background: black;
+      color: white;
+      animation: fadeIn 3s forwards;
+    }
+
+    .moon {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border-left: 60px solid gold;
+      margin: 20px auto;
+      opacity: 0;
+      animation: rise 4s forwards 2s;
+    }
+
+    .dance {
+      font-size: 60px;
+      opacity: 0;
+      animation: fadeIn 3s forwards 6s;
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes rise {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1 DOOR -->
+  <div class="page active" id="page1" onclick="openDoor()">
+    <div>
+      <div class="door" id="door"></div>
+      <p>แตะประตูเพื่อเริ่ม</p>
+    </div>
+  </div>
+
+  <!-- PAGE 2 PASSWORD -->
+  <div class="page" id="page2">
+    <div class="display" id="display"></div>
+    <div class="keypad" id="keys"></div>
+  </div>
+
+  <!-- PAGE 3 FORTUNE -->
+  <div class="page" id="page3">
+    <p>เขย่าโทรศัพท์เพื่อเสี่ยงเซียมซี</p>
+    <div class="paper" id="fortune">เลขที่ได้คือ 7<br/>ขอให้ปีนี้เต็มไปด้วยรอยยิ้มและความสุข อะไรในอดีตที่ไม่ดีขอให้ไม่กลับมารบกวนใจพี่อีก ขอให้มีเงินเย้อๆ เเละขอให้ปีนี้ของพี่เต็มไปด้วยความทรงจำดีๆนะค้าา จุ๊บๆ</div>
+  </div>
+
+  <!-- PAGE 4 WISH EMAIL -->
+  <div class="page" id="page4">
+    <textarea id="wish" placeholder="เขียนคำอวยพร..." rows="4" cols="30"></textarea>
+    <br />
+    <button onclick="sendEmail()">ส่งคำอวยพร</button>
+  </div>
+
+  <!-- PAGE 5 PUZZLE -->
+  <div class="page" id="page5">
+    <div class="puzzle" id="puzzle"></div>
+  </div>
+
+  <!-- PAGE 6 FINAL -->
+  <div class="page final" id="page6">
+    <div class="moon"></div>
+    <div class="dance">🧑‍🤝‍🧑</div>
+    <h2 style="margin-top:20px; opacity:0; animation:fadeIn 3s forwards 8s;">Happie Chinese New Year❤️</h2>
+  </div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function openDoor(){
+  document.getElementById('door').parentElement.classList.add('open');
+  setTimeout(()=>show('page2'),2000);
+}
+
+// KEYPAD
+let code="";
+const correct="24062554";
+const display=document.getElementById('display');
+const keys=document.getElementById('keys');
+
+for(let i=1;i<=9;i++){
+  const k=document.createElement('div');
+  k.className='key';
+  k.textContent=i;
+  k.onclick=()=>press(i);
+  keys.appendChild(k);
+}
+
+function press(n){
+  code+=n;
+  display.textContent=code;
+  if(code===correct) show('page3');
+}
+
+// SHAKE
+let shaken=false;
+window.addEventListener('devicemotion', e=>{
+  if(shaken) return;
+  const acc=e.accelerationIncludingGravity;
+  if(acc.x>15||acc.y>15||acc.z>15){
+    shaken=true;
+    document.getElementById('fortune').classList.add('show');
+    setTimeout(()=>show('page4'),3000);
+  }
+});
+
+// EMAIL
+function sendEmail(){
+  const text=document.getElementById('wish').value;
+  window.location.href=`mailto:nathakarn88ka@gmail.com?subject=Chinese New Year Wish&body=${text}`;
+  setTimeout(()=>show('page5'),1000);
+}
+
+// PUZZLE
+const words=["我","想","你","มาก","ๆ","❤","❤","❤","❤"];
+const puzzle=document.getElementById('puzzle');
+let count=0;
+words.forEach(w=>{
+  const p=document.createElement('div');
+  p.className='piece';
+  p.textContent=w;
+  p.onclick=()=>{
+    p.style.visibility='hidden';
+    count++;
+    if(count===words.length) setTimeout(()=>show('page6'),1000);
+  };
+  puzzle.appendChild(p);
+});
+</script>
+</body>
+</html>
